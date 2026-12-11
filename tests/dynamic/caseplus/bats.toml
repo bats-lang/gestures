@@ -1,0 +1,12 @@
+[package]
+name = "caseplus"
+kind = "bin"
+unsafe = false
+
+[dependencies]
+"array" = ""
+"arith" = ""
+"builder" = ""
+"env" = ""
+"file" = ""
+"result" = ""
