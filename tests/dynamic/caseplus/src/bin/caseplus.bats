@@ -94,7 +94,27 @@ fn _is_case {l:agz}{n:pos}{len:nat | len <= n}{i:nat | i < len}
 (* The first plain case at or after i, or len; depth is the nesting of the comments (* *) *)
 fun _next {l:agz}{n:pos}{len:nat | len <= n}{i:nat | i <= len} .<len - i>.
   (text: !$A.borrow(byte, l, n), len: int len, i: int i, depth: int)
-  : [j:nat | i <= j; j <= len] int j = len
+  : [j:nat | i <= j; j <= len] int j =
+  if i >= len then len
+  else let
+    val c = _at(text, len, i)
+    val d = _at(text, len, i + 1)
+  in
+    if depth = 0 && c = 37 && d = 123 then let
+      val start = _bound(len, i, i + 2)
+    in _next(text, len, _skip_c(text, len, start), depth) end
+    else if c = 40 && d = 42 then _next(text, len, _bound(len, i, i + 2), depth + 1)
+    else if depth > 0 && c = 42 && d = 41 then _next(text, len, _bound(len, i, i + 2), depth - 1)
+    else if depth > 0 then _next(text, len, i + 1, depth)
+    else if c = 47 && d = 47 then let
+      val start = _bound(len, i, i + 1)
+    in _next(text, len, _skip_line(text, len, start), depth) end
+    else if c = 34 then let
+      val start = _bound(len, i, i + 1)
+    in _next(text, len, _skip_string(text, len, start), depth) end
+    else if _is_case(text, len, i) then i
+    else _next(text, len, i + 1, depth)
+  end
 
 (* ============================================================
    the report of a finding
