@@ -9,6 +9,9 @@
 # must find no block definitely or indirectly lost (there is no GC: a
 # cell nothing frees is lost for good).
 #
+# The binary is given the root of this checkout as its argument (caseplus
+# reads the sources from it).
+#
 # usage: tests/dynamic/run.sh <repository-dir>   (bats must be on PATH)
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -43,7 +46,7 @@ for d in "$ROOT"/tests/dynamic/*/; do
   # --dev: the checkout uploads as a dev version, which bats lock skips
   # without it (as the Rust bats does).
   if (cd "$w" && bats lock --dev --repository "$TMP/repo" && bats build --only debug --only native --repository "$TMP/repo") > "$TMP/$n.log" 2>&1 \
-     && (cd "$w" && $LIMIT $RUN "./dist/debug/$n") > "$TMP/$n.out" 2>&1 \
+     && (cd "$w" && $LIMIT $RUN "./dist/debug/$n" "$ROOT") > "$TMP/$n.out" 2>&1 \
      && { [ ! -f "$d/expected" ] || diff -u "$d/expected" "$TMP/$n.out"; }; then
     echo "ok   $n"
   else

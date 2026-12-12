@@ -1,0 +1,11 @@
+(* a comment with case in it *)
+val a = "a string with case in it"
+val b = (case+ x of 0 => 1 | _ => 2)
+val c = (case x of 0 => 1 | _ => 2)
+val d = (case- x of 0 => 1)
+// a line comment with case in it
+%{
+switch (x) { case 1: break; }
+%}
+(* nested (* case *) case in a comment *)
+val showcase = 1
